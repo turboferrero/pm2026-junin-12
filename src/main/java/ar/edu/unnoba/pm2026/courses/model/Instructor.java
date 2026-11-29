@@ -1,4 +1,5 @@
 package ar.edu.unnoba.pm2026.courses.model;
+import ar.edu.unnoba.pm2026.courses.dto.CourseSummaryDTO;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -8,12 +9,12 @@ import java.util.List;
 @Table(name="instructor")
 public class Instructor {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="idinstructor")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "idinstructor")
     private long id;
     private String nombre;
     private String apellido;
-    @Column(unique=true, nullable=false)
+    @Column(unique = true, nullable = false)
     private String email;
     @Column(name = "contrasena", nullable = false)
     private String contrasenia;
@@ -99,5 +100,40 @@ public class Instructor {
 
     public void setContrasenia(String contrasenia) {
         this.contrasenia = contrasenia;
+    }
+
+    public List<String> getEspecialidadesNombres() {
+        if (this.especialidades == null) {
+            return List.of();
+        }
+        List<String> nombres = new ArrayList<>();
+        for (Speciality esp : this.especialidades) {
+            nombres.add(esp.name());
+        }
+        return nombres;
+    }
+
+    public List<CourseSummaryDTO> getCursosResumen() {
+        if (this.courses == null) {
+            return List.of();
+        }
+        List<CourseSummaryDTO> resumenes = new ArrayList<>();
+        for (Course curso : this.courses) {
+            resumenes.add(CourseSummaryDTO.from(curso));
+        }
+        return resumenes;
+    }
+
+    public List<Course> getPublishedCourses() {
+        if (this.courses == null) {
+            return List.of();
+        }
+        List<Course> published = new ArrayList<>();
+        for (Course course : this.courses) {
+            if (course.isPublished()) {
+                published.add(course);
+            }
+        }
+        return published;
     }
 }

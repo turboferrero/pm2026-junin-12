@@ -37,7 +37,7 @@ public class CourseServiceImp implements CourseService {
     @Override
     public List<CourseResponseDTO> getApprovedCourses() {
         List<CourseResponseDTO> response = new ArrayList<>();
-        List<Course> courses = courseRepository.findByEstadoOrderByFechaInicioDesc(new Published());
+        List<Course> courses = courseRepository.findByCourseStateOrderByFechaInicioDesc(new Published());
         for(Course course : courses){
             response.add(CourseResponseDTO.from(course));
         }
@@ -49,7 +49,7 @@ public class CourseServiceImp implements CourseService {
         if (!courseRepository.existsById(courseId)) {
             throw new NoSuchElementException("No existe un curso con el ID proporcionado");
         }
-        List<Enrollment> inscripciones = enrollmentRepository.findByCursoId(courseId);
+        List<Enrollment> inscripciones = enrollmentRepository.findByCourseId(courseId);
         List<EnrolledStudentResponseDTO> response = new ArrayList<>();
 
         for (Enrollment inscripcion : inscripciones) {

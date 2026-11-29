@@ -19,13 +19,15 @@ public class AdministratorResource {
     private final AuthenticathionService authenticathionService;
     private final ApprovalRequestService approvalRequestService;
     private final CourseService courseService;
+    private final InstructorService instructorService;
 
-    public AdministratorResource(AdministratorService administratorService, CourseService courseService, AuthorizationService authorizationService, AuthenticathionService authenticathionService, ApprovalRequestService approvalRequestService) {
+    public AdministratorResource(AdministratorService administratorService, InstructorService instructorService, CourseService courseService, AuthorizationService authorizationService, AuthenticathionService authenticathionService, ApprovalRequestService approvalRequestService) {
         this.administratorService = administratorService;
         this.authorizationService = authorizationService;
         this.authenticathionService = authenticathionService;
         this.approvalRequestService = approvalRequestService;
         this.courseService= courseService;
+        this.instructorService=instructorService;
     }
 
     @PostMapping("/accounts")
@@ -47,7 +49,7 @@ public class AdministratorResource {
         if (dto.email() == null || dto.email().isBlank() ||
                 dto.password() == null || dto.password().isBlank() ||
                 dto.name() == null || dto.name().isBlank() ||
-                dto.lastname() == null || dto.lastname().isBlank()) {
+                dto.lastName() == null || dto.lastName().isBlank()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
 
@@ -55,7 +57,7 @@ public class AdministratorResource {
         administrator.setEmail(dto.email());
         administrator.setContrasenia(dto.password());
         administrator.setNombre(dto.name());
-        administrator.setApellido(dto.lastname());
+        administrator.setApellido(dto.lastName());
         try {
             administratorService.create(administrator);
             return ResponseEntity.status(HttpStatus.CREATED).build();
@@ -165,7 +167,7 @@ public class AdministratorResource {
     }
     }
 
-    @GetMapping("/courses/{id}")
+    @GetMapping("/courses")
     public ResponseEntity<?> courseApprovedList(@RequestHeader(value = "Authorization", required = false) String token){
         if (token == null || !token.startsWith("Bearer ")) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -221,6 +223,80 @@ public class AdministratorResource {
         try {
             CourseDetailResponseDTO courseDetail = courseService.getCourseDetail(id);
             return ResponseEntity.status(HttpStatus.OK).body(courseDetail);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping(value = "/instructors", produces = "application/json")
+    public ResponseEntity<?> getInstructors(
+            @RequestHeader(value = "Authorization", required = false) String token) {
+
+        if (token == null || !token.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            authorizationService.authorizeAdmin(token);
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        List<InstructorResponseDTO> instructors = instructorService.getAllInstructors();
+        return ResponseEntity.status(HttpStatus.OK).body(instructors);
+    }
+
+    @GetMapping(value = "/instructors/{id}", produces = "application/json")
+    public ResponseEntity<?> getInstructorDetail(
+            @RequestHeader(value = "Authorization", required = false) String token,
+            @PathVariable("id") Long id) {
+
+        if (token == null || !token.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            authorizationService.authorizeAdmin(token);
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            InstructorDetailResponseDTO detail = instructorService.getInstructorDetail(id);
+            return ResponseEntity.status(HttpStatus.OK).body(detail);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping(value = "/instructors/{id}/courses", produces = "application/json")
+    public ResponseEntity<?> getInstructorPublishedCourses(
+            @RequestHeader(value = "Authorization", required = false) String token,
+            @PathVariable("id") Long id) {
+
+        if (token == null || !token.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            authorizationService.authorizeAdmin(token);
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            List<CourseResponseDTO> courses = instructorService.getPublishedCoursesByInstructor(id);
+            return ResponseEntity.status(HttpStatus.OK).body(courses);
         } catch (NoSuchElementException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {

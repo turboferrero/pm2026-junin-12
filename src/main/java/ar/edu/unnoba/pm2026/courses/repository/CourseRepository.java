@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface CourseRepository extends JpaRepository<Course,Long>{
     public List<Course> findByCreadorId(Long creadorId);
-    public List<Course> findByEstadoOrderByFechaInicioDesc(CourseState estado);
+    public List<Course> findByCourseStateOrderByFechaInicioDesc(CourseState estado);
 }

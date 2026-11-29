@@ -207,14 +207,19 @@ public class Course {
                 : null;
     }
 
-    public String getEspecialidadNombre(){
-        return getEspecialidad().name();
+    public String getEspecialidadNombre() {
+        return getEspecialidad() != null ? getEspecialidad().name() : null;
     }
+
     public int getCantidadInscriptos() {
         return getInscripciones() != null ? getInscripciones().size() : 0;
     }
 
     public String getEstadoNombre() {
-        return getEstadoCurso() != null ? getEstadoNombre().getClass().getSimpleName() : null;
+        return getEstadoCurso() != null ? getEstadoCurso().getClass().getSimpleName() : null;
+    }
+
+    public boolean isPublished() {
+        return this.courseState instanceof Published;
     }
 }

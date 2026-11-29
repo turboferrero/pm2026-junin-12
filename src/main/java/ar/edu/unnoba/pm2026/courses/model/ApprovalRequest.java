@@ -103,5 +103,6 @@ public class ApprovalRequest {
         }
 
         this.comentarioAdmin = comment;
+        this.fechaResolucion = new Date();
     }
 }

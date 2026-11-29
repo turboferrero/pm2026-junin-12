@@ -3,7 +3,7 @@ import ar.edu.unnoba.pm2026.courses.model.ApprovalRequest;
 
 import java.util.Date;
 
-public record ApprovalRequestResponseDTO(Long id, Long courseId, String courseTitle, String instructorEmail, String estado, Date fechaSolicitud) {
+public record ApprovalRequestResponseDTO(Long id, Long courseId, String courseTitle, String instructorEmail, String state, Date requestDate) {
     public static ApprovalRequestResponseDTO from(ApprovalRequest request) {
         return new ApprovalRequestResponseDTO(
                 request.getId(),

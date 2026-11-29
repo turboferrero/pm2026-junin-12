@@ -8,7 +8,7 @@ import java.util.List;
 
 @Repository
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
-    public List<Enrollment> findByCursoId(Long cursoId);
+    public List<Enrollment> findByCourseId(Long cursoId);
     List<Enrollment> findByStudentIdOrderByFechaInscripcionDesc(long studentId);
     boolean existsByStudentIdAndCourseId(long studentId, long courseId);
     List<Enrollment> findByStudentId(long studentId);
