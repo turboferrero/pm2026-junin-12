@@ -2,7 +2,7 @@ package ar.edu.unnoba.pm2026.courses.resource;
 
 import ar.edu.unnoba.pm2026.courses.model.Instructor;
 import ar.edu.unnoba.pm2026.courses.service.AuthorizationService;
-import ar.edu.unnoba.pm2026.courses.service.CursoService;
+import ar.edu.unnoba.pm2026.courses.service.CourseService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,13 +13,13 @@ import java.math.BigDecimal;
 public class InstructorRevenueResource {
 
     private final AuthorizationService authorizationService;
-    private final CursoService cursoService;
+    private final CourseService courseService;
 
     public InstructorRevenueResource(
             AuthorizationService authorizationService,
-            CursoService cursoService) {
+            CourseService courseService) {
         this.authorizationService = authorizationService;
-        this.cursoService = cursoService;
+        this.courseService = courseService;
     }
 
     @GetMapping("/me/revenue")
@@ -36,7 +36,7 @@ public class InstructorRevenueResource {
 
         try {
             BigDecimal revenue =
-                    cursoService.getInstructorRevenue(instructor.getId());
+                    courseService.getInstructorRevenue(instructor.getId());
 
             return ResponseEntity.ok(revenue);
 
