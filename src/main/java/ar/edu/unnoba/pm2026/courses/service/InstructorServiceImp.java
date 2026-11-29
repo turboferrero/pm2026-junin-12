@@ -5,6 +5,8 @@ import ar.edu.unnoba.pm2026.courses.dto.InstructorDetailResponseDTO;
 import ar.edu.unnoba.pm2026.courses.dto.InstructorResponseDTO;
 import ar.edu.unnoba.pm2026.courses.model.Course;
 import ar.edu.unnoba.pm2026.courses.model.Instructor;
+import ar.edu.unnoba.pm2026.courses.model.PendingApproval;
+import ar.edu.unnoba.pm2026.courses.repository.CourseRepository;
 import ar.edu.unnoba.pm2026.courses.repository.InstructorRepository;
 import ar.edu.unnoba.pm2026.courses.util.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,12 @@ import java.util.NoSuchElementException;
 public class InstructorServiceImp implements InstructorService {
     private final InstructorRepository instructorRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CourseRepository courseRepository;
 
-    public InstructorServiceImp(InstructorRepository instructorRepository, PasswordEncoder passwordEncoder) {
+    public InstructorServiceImp(InstructorRepository instructorRepository, PasswordEncoder passwordEncoder,  CourseRepository courseRepository) {
         this.instructorRepository = instructorRepository;
         this.passwordEncoder = passwordEncoder;
+         this.courseRepository = courseRepository;
     }
     @Override
     public void create(Instructor instructor) throws Exception {
@@ -67,6 +71,20 @@ public class InstructorServiceImp implements InstructorService {
             response.add(CourseResponseDTO.from(course));
         }
 
+        return response;
+    }
+
+    @Override
+    public List<CourseResponseDTO> getPendingCoursesByInstructor(Long instructorId) {
+        if (!instructorRepository.existsById(instructorId)) {
+            throw new NoSuchElementException("Instructor no encontrado");
+        }
+
+        List<Course> courses = courseRepository.findByCreadorIdAndCourseState(instructorId, new PendingApproval());
+        List<CourseResponseDTO> response = new ArrayList<>();
+        for (Course course : courses) {
+            response.add(CourseResponseDTO.from(course));
+        }
         return response;
     }
 }

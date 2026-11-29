@@ -270,4 +270,85 @@ public class CourseServiceImp implements CourseService {
                 enrollments
         );
     }
+    @Override
+    public RevenueReportResponseDTO getGlobalRevenueReport(LocalDate fromDate, LocalDate toDate) {
+        if (fromDate == null || toDate == null || fromDate.isAfter(toDate)) {
+            throw new IllegalArgumentException("Rango de fechas inválido");
+        }
+
+        Date start = Date.from(fromDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date end = Date.from(toDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).minusNanos(1).toInstant());
+
+        List<Enrollment> enrollments = enrollmentRepository.findByFechaInscripcionBetween(start, end);
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getPrecioFinal() != null) {
+                total = total.add(enrollment.getPrecioFinal());
+            }
+        }
+
+        return new RevenueReportResponseDTO(fromDate, toDate, total);
+    }
+
+    @Override
+    public List<CourseRevenueReportResponseDTO> getCoursesRevenueReport(LocalDate fromDate, LocalDate toDate) {
+        if (fromDate == null || toDate == null || fromDate.isAfter(toDate)) {
+            throw new IllegalArgumentException("Rango de fechas inválido");
+        }
+
+        Date start = Date.from(fromDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date end = Date.from(toDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).minusNanos(1).toInstant());
+
+        List<Enrollment> enrollments = enrollmentRepository.findByFechaInscripcionBetween(start, end);
+
+        Map<Long, List<Enrollment>> enrollmentsByCourse = new LinkedHashMap<>();
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getCurso() != null) {
+                Long courseId = enrollment.getCurso().getId();
+                enrollmentsByCourse.computeIfAbsent(courseId, k -> new ArrayList<>()).add(enrollment);
+            }
+        }
+
+        List<CourseRevenueReportResponseDTO> report = new ArrayList<>();
+        for (Map.Entry<Long, List<Enrollment>> entry : enrollmentsByCourse.entrySet()) {
+            List<Enrollment> courseEnrollments = entry.getValue();
+            Course course = courseEnrollments.get(0).getCurso();
+
+            BigDecimal courseTotal = BigDecimal.ZERO;
+            for (Enrollment e : courseEnrollments) {
+                if (e.getPrecioFinal() != null) {
+                    courseTotal = courseTotal.add(e.getPrecioFinal());
+                }
+            }
+
+            report.add(new CourseRevenueReportResponseDTO(
+                    course.getId(),
+                    course.getTitulo(),
+                    courseEnrollments.size(),
+                    courseTotal
+            ));
+        }
+
+        return report;
+    }
+
+    @Override
+    public List<EnrollmentReportResponseDTO> getEnrollmentsReport(LocalDate fromDate, LocalDate toDate) {
+        if (fromDate == null || toDate == null || fromDate.isAfter(toDate)) {
+            throw new IllegalArgumentException("Rango de fechas inválido");
+        }
+
+        Date start = Date.from(fromDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date end = Date.from(toDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).minusNanos(1).toInstant());
+
+        List<Enrollment> enrollments = enrollmentRepository.findByFechaInscripcionBetween(start, end);
+
+        List<EnrollmentReportResponseDTO> report = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            report.add(EnrollmentReportResponseDTO.from(enrollment));
+        }
+
+        return report;
+    }
 }

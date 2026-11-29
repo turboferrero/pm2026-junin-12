@@ -12,4 +12,5 @@ public interface InstructorService {
     public List<InstructorResponseDTO> getAllInstructors();
     public InstructorDetailResponseDTO getInstructorDetail(Long id);
     public List<CourseResponseDTO> getPublishedCoursesByInstructor(Long instructorId);
+    public List<CourseResponseDTO> getPendingCoursesByInstructor(Long instructorId);
 }

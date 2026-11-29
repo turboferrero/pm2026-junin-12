@@ -10,4 +10,5 @@ import java.util.List;
 public interface CourseRepository extends JpaRepository<Course,Long>{
     public List<Course> findByCreadorId(Long creadorId);
     public List<Course> findByCourseStateOrderByFechaInicioDesc(CourseState estado);
+    public List<Course> findByCreadorIdAndCourseState(Long creadorId, CourseState courseState);
 }

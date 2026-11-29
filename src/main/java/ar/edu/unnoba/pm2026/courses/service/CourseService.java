@@ -22,4 +22,7 @@ public interface CourseService {
     List<CourseStudentResponseDTO> getStudentsByCourseId(Long courseId, Long instructorId);
     BigDecimal getInstructorRevenue(Long instructorId);
     InstructorRevenueEnrollmentsResponseDTO getInstructorRevenueEnrollments(Long instructorId, LocalDate fromDate, LocalDate toDate);
+    public RevenueReportResponseDTO getGlobalRevenueReport(LocalDate fromDate, LocalDate toDate);
+    public List<CourseRevenueReportResponseDTO> getCoursesRevenueReport(LocalDate fromDate, LocalDate toDate);
+    public List<EnrollmentReportResponseDTO> getEnrollmentsReport(LocalDate fromDate, LocalDate toDate);
 }

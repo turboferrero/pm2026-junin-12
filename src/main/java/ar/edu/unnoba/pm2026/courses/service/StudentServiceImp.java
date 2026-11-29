@@ -1,10 +1,6 @@
 package ar.edu.unnoba.pm2026.courses.service;
 
-import ar.edu.unnoba.pm2026.courses.dto.CreateEnrollmentRequestDTO;
-import ar.edu.unnoba.pm2026.courses.dto.CreateStudentRequestDTO;
-import ar.edu.unnoba.pm2026.courses.dto.EnrollmentResponseDTO;
-import ar.edu.unnoba.pm2026.courses.dto.StudentAuthenticationRequestDTO;
-import ar.edu.unnoba.pm2026.courses.dto.StudentCourseResponseDTO;
+import ar.edu.unnoba.pm2026.courses.dto.*;
 import ar.edu.unnoba.pm2026.courses.model.Course;
 import ar.edu.unnoba.pm2026.courses.model.Enrollment;
 import ar.edu.unnoba.pm2026.courses.model.Speciality;
@@ -22,8 +18,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class StudentServiceImp implements StudentService {
@@ -293,5 +291,36 @@ public class StudentServiceImp implements StudentService {
 
     private String nullToEmpty(String value) {
         return value == null ? "" : value;
+    }
+
+    @Override
+    public List<StudentResponseDTO> getAllStudents() {
+        List<Student> students = studentRepository.findAll();
+        List<StudentResponseDTO> response = new ArrayList<>();
+        for (Student student : students) {
+            response.add(StudentResponseDTO.from(student));
+        }
+        return response;
+    }
+
+    @Override
+    public StudentDetailResponseDTO getStudentDetail(Long id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Estudiante no encontrado"));
+        return StudentDetailResponseDTO.from(student);
+    }
+
+    @Override
+    public List<CourseResponseDTO> getEnrolledCoursesByStudent(Long studentId) {
+        if (!studentRepository.existsById(studentId)) {
+            throw new NoSuchElementException("Estudiante no encontrado");
+        }
+
+        List<Enrollment> enrollments = enrollmentRepository.findByStudentId(studentId);
+        List<CourseResponseDTO> response = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            response.add(CourseResponseDTO.from(enrollment.getCurso()));
+        }
+        return response;
     }
 }
