@@ -4,6 +4,7 @@ import ar.edu.unnoba.pm2026.courses.dto.ApprovalRequestResponseDTO;
 import ar.edu.unnoba.pm2026.courses.model.ApprovalRequest;
 import ar.edu.unnoba.pm2026.courses.model.State;
 import ar.edu.unnoba.pm2026.courses.repository.ApprovalRequestRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public class ApprovalRequestServiceImp implements  ApprovalRequestService {
         return response;
     }
     @Override
+    @Transactional
     public void resolve(Long id, String status, String adminComment) throws Exception {
         ApprovalRequest solicitud = approvalRequestRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Solicitud no encontrada"));

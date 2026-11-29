@@ -278,7 +278,7 @@ public class StudentServiceImp implements StudentService {
     }
 
     private LocalDate toLocalDate(Date date) {
-        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        return new java.sql.Date(date.getTime()).toLocalDate();
     }
 
     private BigDecimal safePrice(BigDecimal price) {
