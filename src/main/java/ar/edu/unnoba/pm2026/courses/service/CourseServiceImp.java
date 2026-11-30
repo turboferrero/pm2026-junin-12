@@ -217,13 +217,12 @@ public class CourseServiceImp implements CourseService {
 
         for (Course course : courses) {
             for (Enrollment enrollment : course.getInscripciones()) {
-                BigDecimal ingreso = course.getPrecioBase().multiply(new BigDecimal("0.65"));
+                BigDecimal ingreso = enrollment.getPrecioFinal().multiply(new BigDecimal("0.65"));
                 total = total.add(ingreso);
             }
         }
         return total.setScale(2, RoundingMode.HALF_UP);
     }
-
     @Override
     public InstructorRevenueEnrollmentsResponseDTO getInstructorRevenueEnrollments(
             Long instructorId, LocalDate fromDate, LocalDate toDate) {
@@ -250,7 +249,7 @@ public class CourseServiceImp implements CourseService {
                     continue;
                 }
 
-                BigDecimal monto = course.getPrecioBase()
+                BigDecimal monto = enrollment.getPrecioFinal()
                         .multiply(new BigDecimal("0.65"))
                         .setScale(2, RoundingMode.HALF_UP);
 
