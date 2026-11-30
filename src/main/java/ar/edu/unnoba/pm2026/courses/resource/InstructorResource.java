@@ -55,7 +55,8 @@ public class InstructorResource {
 
     @PostMapping
     public ResponseEntity<?> create(@RequestBody CreateInstructorRequestDTO dto) {
-        Instructor instructor = modelMapper.map(dto, Instructor.class);
+        Instructor instructor = new Instructor();
+        instructor.setEmail(dto.email());
         instructor.setContrasenia(dto.password());
         try {
             instructorService.create(instructor);
