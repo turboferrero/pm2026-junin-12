@@ -7,10 +7,12 @@ import ar.edu.unnoba.pm2026.courses.service.AuthorizationService;
 import ar.edu.unnoba.pm2026.courses.service.CourseService;
 import ar.edu.unnoba.pm2026.courses.service.InstructorService;
 import org.modelmapper.ModelMapper;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -226,6 +228,38 @@ public class InstructorResource {
             if ("Curso no encontrado".equals(e.getMessage())) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+    }
+
+    @GetMapping(value = "/revenue/enrollments", produces = "application/json")
+    public ResponseEntity<?> getRevenueEnrollments(
+            @RequestHeader(value = "Authorization", required = false) String token,
+            @RequestParam(name = "fromDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(name = "toDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+
+        if (token == null || !token.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Instructor instructor;
+        try {
+            instructor = authorizationService.authorize(token);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            InstructorRevenueEnrollmentsResponseDTO response =
+                    courseService.getInstructorRevenueEnrollments(
+                            instructor.getId(), fromDate, toDate);
+
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
     }
